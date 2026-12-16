@@ -1,166 +1,190 @@
-# Dotclock
+<h1 align="center">
+  <img src="docs/demos/dotclock.png" width="88" height="88" alt=""><br>
+  Dotclock
+</h1>
 
-A full-screen terminal dashboard for local times and daylight. Each location shows
-its local date and time, the current solar phase, daylight duration, and today's
-sunrise and sunset. The green portion of the timeline marks daylight, and the
-diamond marks the current time. Solar times are approximations for an unobstructed
-horizon.
+<p align="center">
+  <strong>A keyboard-first world clock for Mac. Completely free.</strong><br>
+  Check the time, weather, and daylight in your favorite cities.<br>
+  Find a time to call that works across time zones.
+</p>
 
-## Install
+<p align="center">
+  <strong><a href="https://github.com/tkgreg/wclock/releases/download/v1.0.0/Dotclock-1.0.0.zip">Download Dotclock 1.0.0 for Mac</a></strong> ·
+  <a href="https://github.com/tkgreg/wclock/releases/latest">Latest release</a><br>
+  macOS 14 or later · Apple silicon and Intel · No ads, accounts, or subscriptions
+</p>
 
-On macOS 14 or later, install the desktop app, its widgets, and the `dotclock`
-command with [Homebrew](https://brew.sh):
+Install with [Homebrew](https://brew.sh) to get the app, all three widgets, and the `dotclock` terminal command in one step.
 
 ```sh
 brew install --cask tkgreg/tap/dotclock
 ```
 
-Update with `brew upgrade --cask dotclock`. `brew uninstall --cask dotclock`
-removes the app and the command; add `--zap` to delete your settings too.
+Using the ZIP? Unzip it, drag **Dotclock.app** into **Applications**, and open it.
+Dotclock is signed with Developer ID and notarized by Apple.
 
-## Build from source
+## Run your clocks from the keyboard
 
-With Rust and Cargo installed:
+Press <kbd>A</kbd> and type a city name to search over 34,000 cities offline.
+Put your most important city first with <kbd>R</kbd>, the arrow keys, and
+<kbd>Return</kbd>. Each card shows local time, weather, and the sun’s path from sunrise to sunset.
+
+![Use the arrow keys and R to move London to the top, then S to hide seconds and T to switch to AM/PM.](docs/demos/keyboard.gif)
+
+## Find a better time to call
+
+A 4 PM London call in December starts at **1 AM the next day in Tokyo**.
+Move it to 1 PM in London and it’s 8 AM in New York, 8 PM in Phnom Penh, and 10 PM in Tokyo.
+
+Press <kbd>M</kbd>, choose a city, and enter a local time. The green column lines up
+that moment in every city. Press <kbd>M</kbd> again to try another time or
+<kbd>Esc</kbd> to return to live clocks.
+
+![The meeting planner compares 16:00 and 13:00 in London across four cities, showing Tokyo’s date change and a countdown.](docs/demos/meeting.gif)
+
+## Keep your cities on the desktop
+
+Open Dotclock once, right-click the Mac desktop, choose **Edit Widgets**, and search for **Dotclock**.
+Small shows your first city, Medium shows up to three, and Large shows up to six.
+The **−1 day** and **+1 day** labels tell you when a city is on a different date from the first one.
+
+![Time-lapse of all three widget sizes as Los Angeles reaches midnight and its previous-day label disappears.](docs/demos/widgets.gif)
+
+## Prefer the terminal?
+
+Run `dotclock` after installing with Homebrew. The full-screen dashboard uses
+your saved cities and clock format. The green line marks daylight and the diamond
+marks the current time. Press <kbd>m</kbd> to plan a meeting right in the terminal.
+
+## Shortcuts and setup
+
+<details>
+<summary>
+  <strong>Keyboard shortcuts</strong>
+</summary>
+
+| Action | Mac app | Terminal |
+| --- | --- | --- |
+| Select a city | Arrow keys | ↑ / ↓ or k / j |
+| Jump to the first or last city | — | Home / End |
+| Add a city | A | a |
+| Edit a city | E | e or Enter |
+| Remove a city | D, then Return | d or Delete, then y |
+| Reorder cities | R, arrows, Return | r, ↑ / ↓, Enter |
+| Switch between grid and list | G | g |
+| Switch between 12- and 24-hour time | T | t |
+| Show or hide seconds | S | — |
+| Switch between pixel art and weather emoji | — | w |
+| Plan or revise a meeting | M | m |
+| Cancel, undo a reorder, or leave the meeting view | Esc | Esc |
+| Quit from the dashboard | Q | q or Esc |
+
+On the Mac, you can also drag a city card onto another card to move it there.
+The app picks up changes saved in the terminal while the window is open.
+
+</details>
+
+<details>
+<summary>
+  <strong>Adding cities and planning meetings</strong>
+</summary>
+
+Dotclock starts with Phnom Penh, London, New York, and Tokyo. When adding a city,
+use ↑ or ↓ to choose a search result. Press Return to save in the Mac app.
+In the terminal, press Enter to fill in the details, then Enter again to save.
+
+For manual entry, press Ctrl+N in the Mac app’s Add dialog or Tab after typing
+a name in the terminal. Enter an IANA time zone such as `Asia/Tokyo` and coordinates
+in decimal degrees. Use negative values for south and west. Move between fields
+with Tab and Shift+Tab. In the terminal, Ctrl+U clears a field.
+
+For a meeting, choose a saved city or search for another one. The date defaults to
+today in that city. Enter a time such as `14:30` or `2:30 PM`, or use Tab to change
+the date. If daylight saving time repeats an hour, choose the earlier or later
+occurrence. If the hour is skipped, Dotclock asks for another time.
+
+Use ↑ and ↓ to scroll the timeline. The countdown shows how long until the meeting
+or how long ago it started. Meeting times last only for the current session.
+
+</details>
+
+<details>
+<summary>
+  <strong>Offline use, weather, and settings</strong>
+</summary>
+
+Clocks, daylight calculations, city search, and meeting planning work offline.
+For weather, Dotclock sends the coordinates of your saved cities to
+[Open-Meteo](https://open-meteo.com/). The app and terminal refresh readings
+about every 15 minutes and flag stale readings when a refresh fails.
+The terminal uses `curl`. macOS controls when widgets refresh.
+
+Sunrise and sunset assume an unobstructed horizon. A dash means that event
+doesn’t occur on the local date.
+
+The app and command save settings in `~/.config/dotclock/config.toml` or
+`$XDG_CONFIG_HOME/dotclock/config.toml` when the config directory is absolute.
+Set `DOTCLOCK_CONFIG` to an absolute file path to use a different file.
+On first launch, Dotclock can import settings from `~/.config/worldclock/config.toml`.
+
+The app shares city order and clock format with its sandboxed widget through
+`~/Library/Application Support/app.dotclock/widget-settings.json`.
+For the separate App Store build configuration, see [App Store notes](docs/app-store/RELEASING.md).
+
+</details>
+
+<details>
+<summary>
+  <strong>Updating or uninstalling with Homebrew</strong>
+</summary>
+
+Run `brew upgrade --cask dotclock` to update the app, widgets, and command together.
+Check the version and build number with `dotclock --version`.
+
+Run `brew uninstall --cask dotclock` to remove Dotclock.
+Use `brew uninstall --zap --cask dotclock` to remove its settings too.
+
+</details>
+
+<details>
+<summary>
+  <strong>Building from source and versioning</strong>
+</summary>
+
+Build the terminal dashboard with Rust and Cargo.
 
 ```sh
 cargo build --release --locked
 ./target/release/dotclock
 ```
 
-Run `dotclock --version` to see the version and build number.
+For the Mac app and widgets, install Xcode as well and run `./desktop/build.sh`.
+It produces `target/desktop/Dotclock.app`. Local builds need no Apple developer
+account and run only on the Mac that built them.
 
-## macOS desktop app
-
-The desktop app needs macOS 14 or later. To build it yourself, run
-`./desktop/build.sh` with Rust, Cargo, and Xcode installed; it writes
-`target/desktop/Dotclock.app`. This local build needs no Apple developer account,
-but only the Mac that built it will open it. Releases are signed with Developer ID
-and notarized by Apple, as described in [docs/RELEASING.md](docs/RELEASING.md).
-
-The desktop app uses the same configuration file as `dotclock` and picks up saved
-terminal changes while the window is open. Drag a city card onto another card to
-move it to that position and save the order. Use the arrow keys to select or move cities, A to add, E to edit,
-D to remove, R to reorder, M for meetings, G for grid or list, T for the clock
-format, S to show or hide seconds, and Q to quit. Desktop cards use weather symbols and a sun path that shows progress from sunrise to sunset. In the Add dialog, Ctrl+N opens
-manual entry. Use Tab to move through form fields and Esc to go back.
-
-### macOS widget
-
-Launch Dotclock once, then right-click the desktop and choose **Edit
-Widgets**. Search for **Dotclock** and choose a size. Small shows the first
-saved city, Medium shows up to three, and Large shows up to six. Cities appear
-in saved order, with day offsets relative to the first city. The widgets use
-the app's 12/24-hour setting and show temperature in Celsius when available.
-macOS controls when widgets redraw.
-
-The app copies the settings the widget needs to
-`~/Library/Application Support/app.dotclock/widget-settings.json`. The widget is
-sandboxed and can read only that file.
-
-## Controls
-
-| Key | Action |
-| --- | --- |
-| ↑ / ↓ or k / j | Select a location |
-| Home / End | Select the first or last location |
-| a | Add a location |
-| e or Enter | Edit the selected location |
-| d or Delete | Remove the selected location after confirmation |
-| r | Reorder saved locations |
-| g | Switch between grid and single-column list |
-| t | Switch between 24-hour time and AM/PM |
-| w | Switch between pixel art and weather emoji |
-| m | Choose a location and enter a meeting time |
-| Esc | Return to live clocks or quit from the live dashboard |
-| q | Quit |
-
-Press `a` and start typing a city name to see suggestions. Use ↑ and ↓ to select a
-result, then press Enter to fill in its name, time zone, and coordinates. Press
-Enter again to save. Use Tab and Shift+Tab to move between fields, Ctrl+U to clear
-a field, and Esc to cancel.
-
-## Meeting times
-
-Press `m` to open the meeting location picker. Use ↑ and ↓ to choose a saved
-location, or type a city name to search the offline catalog. Press Enter to
-continue to the time form, or Esc to return to the previous step.
-
-For a new meeting the date starts at today in the chosen location. Type a time
-such as `14:30` or `2:30 PM` and press Enter. Use Tab to change the date and
-Ctrl+U to clear a field.
-
-Results open in a separate timeline view with the meeting location first. The
-highlighted column lines up the meeting across time zones, and each row shows
-its exact local date and time. Date labels mark midnight crossings, and timeline
-colors distinguish daylight, twilight, and night. The live countdown shows how
-long until the meeting or how long ago it started. Use ↑ and ↓ to scroll.
-
-If a daylight saving transition repeats the entered time, choose the earlier or
-later UTC offset. If the transition skips that time, enter another time.
-
-Press `m` again to choose a location and revise the meeting, or Esc to
-return to live clocks. Meeting times are kept for the current session.
-
-## Locations
-
-The first run includes Phnom Penh, London, New York, and Tokyo. To add a place
-manually, enter its name, then press Tab to enter an IANA time zone such as
-`Asia/Tokyo` and coordinates in signed decimal degrees. Use negative values for
-south and west.
-
-Select a location and press `r` to reorder. Use ↑ or ↓ to move it one position at
-a time, following reading order in the grid. Press Enter to save or Esc to undo
-the changes.
-
-The grid uses two columns when the terminal has room. The clock format applies to
-the clocks, sunrise, and sunset. Sunrise or sunset is shown as “—” when that event
-does not occur on the local date.
-
-Live cards show current temperature and conditions from
-[Open-Meteo](https://open-meteo.com/en/docs). Weather uses `curl` in the background
-to request conditions for the saved coordinates about every fifteen minutes.
-The header credits Open-Meteo, as its licence asks.
-In pixel mode, wide cards show pixel art and narrow cards use ASCII. Press `w`
-to switch to weather emoji. The icon preference is saved.
-If a refresh fails, the last available reading is marked stale. The clocks,
-daylight calculations, city search, and meeting view work offline.
-
-Locations and display preferences are saved to
-`~/.config/dotclock/config.toml`, or to
-`$XDG_CONFIG_HOME/dotclock/config.toml` when an absolute config directory is set.
-Set `DOTCLOCK_CONFIG` to an absolute file path to use another file. App Store
-builds keep the file in the app's App Group folder,
-`~/Library/Group Containers/<team ID>.app.dotclock/config.toml`, so the app,
-widget, and command share it. When the new file doesn't exist yet, Dotclock copies
-settings from `~/.config/dotclock/config.toml` or the older
-`~/.config/worldclock/config.toml`. The sandboxed App Store app can't read
-`~/.config`, so the `dotclock` command makes that copy.
-
-
-## City data
-
-The bundled city catalog is adapted from [GeoNames](https://www.geonames.org/)
-[cities15000](https://download.geonames.org/export/dump/cities15000.zip) under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog keeps city
-names, ASCII spellings, region codes, time zones, and coordinates and orders
-entries by population.
-
-## Versioning
-
-`desktop/Config/Version.xcconfig` holds the version (`MARKETING_VERSION`) and
-build number (`CURRENT_PROJECT_VERSION`) for the app, the widget, and the
-command. `Cargo.toml` repeats the version, and the Rust build fails if the two
-differ. Change them with the script rather than by hand:
+`desktop/Config/Version.xcconfig` holds the shared version and build number.
+The Rust build checks that `Cargo.toml` matches. Use the version script to keep them in sync.
 
 ```sh
-scripts/version.sh              # print the current version, e.g. 1.0.0 (1)
-scripts/version.sh build        # new build number for another upload of the same version
-scripts/version.sh patch        # 1.0.0 → 1.0.1, plus a new build number
+scripts/version.sh              # print the current version and build
+scripts/version.sh build        # increment the build number
+scripts/version.sh patch        # 1.0.0 → 1.0.1 and increment the build
 scripts/version.sh minor        # 1.0.0 → 1.1.0
 scripts/version.sh set 2.0.0
 ```
 
-Homebrew and the GitHub release tag use the version, so every release needs a
-new one. The build number only goes up, which the App Store also requires. Record
-user-facing changes in [CHANGELOG.md](CHANGELOG.md), and see
-[docs/RELEASING.md](docs/RELEASING.md) for the release steps.
+Each Homebrew release needs a new version. Record changes in the
+[changelog](CHANGELOG.md) and follow the [release guide](docs/RELEASING.md).
+Update the versioned download link above when publishing a new ZIP.
+
+</details>
+
+## Credits
+
+Weather data by [Open-Meteo](https://open-meteo.com/). The offline city catalog
+is adapted from [GeoNames](https://www.geonames.org/)
+[cities15000](https://download.geonames.org/export/dump/cities15000.zip)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+It keeps city names, ASCII spellings, region codes, time zones, and coordinates,
+ordered by population.
