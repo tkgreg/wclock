@@ -155,6 +155,12 @@ struct DashboardView: View {
                 shortcuts([("↑↓", "Select"), ("A", "Add"), ("E", "Edit"), ("D", "Delete"),
                            ("R", "Reorder"), ("M", "Meeting"), ("G", "Layout"), ("T", "12/24 h"), ("S", "Seconds"), ("Q", "Quit")])
             }
+            if model.meeting == nil {
+                // Open-Meteo's licence (CC BY 4.0) asks for a link wherever its data appears.
+                Link("Weather data by Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
+                    .font(.caption2)
+                    .tint(Theme.muted)
+            }
         }
         .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)

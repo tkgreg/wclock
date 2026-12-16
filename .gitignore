@@ -1,2 +1,4 @@
 /target/
 .DS_Store
+xcuserdata/
+/desktop/Config/Signing.local.xcconfig

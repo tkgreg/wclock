@@ -1,0 +1,33 @@
+// Settings shared by every Dotclock target and configuration.
+#include "Version.xcconfig"
+
+// Identity. Keep the bundle ID: macOS, Homebrew, and the App Store find the app's data by it.
+DOTCLOCK_BUNDLE_ID = app.dotclock
+DOTCLOCK_APP_CATEGORY = public.app-category.productivity
+
+// How the parts share settings. The app isn't sandboxed, so it shares
+// ~/.config/dotclock/config.toml with the dotclock command. The widget has to be sandboxed:
+// the app copies the widget's settings to this file in your home folder, and the widget
+// may only read that one file. AppStore.xcconfig switches everything to an App Group.
+DOTCLOCK_APP_GROUP =
+DOTCLOCK_WIDGET_SETTINGS_FILE = Library/Application Support/app.dotclock/widget-settings.json
+DOTCLOCK_APP_ENTITLEMENTS =
+DOTCLOCK_WIDGET_ENTITLEMENTS = widget/DotclockWidget.entitlements
+DOTCLOCK_ENGINE_ENTITLEMENTS =
+
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SWIFT_VERSION = 5.0
+// Xcode signs everyday builds for development. DeveloperID.xcconfig signs releases.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+ENABLE_HARDENED_RUNTIME = YES
+// The engine build phase runs Cargo, which writes outside the derived data folder.
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+CLANG_ENABLE_MODULES = YES
+GENERATE_INFOPLIST_FILE = NO
+COPY_PHASE_STRIP = NO
+
+// Your team ID lives in this git-ignored file: DEVELOPMENT_TEAM = ABCDE12345
+// scripts/release.sh also reads DOTCLOCK_NOTARY_PROFILE from it.
+#include? "Signing.local.xcconfig"

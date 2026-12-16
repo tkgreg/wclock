@@ -1,0 +1,8 @@
+// The single source of truth for Dotclock's version. Change it with scripts/version.sh.
+//
+// MARKETING_VERSION is the user-facing version (CFBundleShortVersionString, `dotclock --version`).
+// It must match `version` in Cargo.toml; the Rust build fails if they differ.
+// CURRENT_PROJECT_VERSION is the build number (CFBundleVersion). App Store Connect rejects an
+// upload whose build number is not higher than every earlier upload, so it only ever goes up.
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1

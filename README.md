@@ -1,4 +1,4 @@
-# WorldClock
+# Dotclock
 
 A full-screen terminal dashboard for local times and daylight. Each location shows
 its local date and time, the current solar phase, daylight duration, and today's
@@ -6,26 +6,38 @@ sunrise and sunset. The green portion of the timeline marks daylight, and the
 diamond marks the current time. Solar times are approximations for an unobstructed
 horizon.
 
-## Run
+## Install
 
-From this directory, run the compiled binary:
+On macOS 14 or later, install the desktop app, its widgets, and the `dotclock`
+command with [Homebrew](https://brew.sh):
 
 ```sh
-./target/release/worldclock
+brew install --cask tkgreg/tap/dotclock
 ```
 
-To build from source with Rust and Cargo installed:
+Update with `brew upgrade --cask dotclock`. `brew uninstall --cask dotclock`
+removes the app and the command; add `--zap` to delete your settings too.
+
+## Build from source
+
+With Rust and Cargo installed:
 
 ```sh
 cargo build --release --locked
+./target/release/dotclock
 ```
+
+Run `dotclock --version` to see the version and build number.
 
 ## macOS desktop app
 
-Open `target/desktop/WorldClock.app` on macOS 14 or later. To build it yourself,
-run `./desktop/build.sh` with Rust, Cargo, and Xcode installed.
+The desktop app needs macOS 14 or later. To build it yourself, run
+`./desktop/build.sh` with Rust, Cargo, and Xcode installed; it writes
+`target/desktop/Dotclock.app`. This local build needs no Apple developer account,
+but only the Mac that built it will open it. Releases are signed with Developer ID
+and notarized by Apple, as described in [docs/RELEASING.md](docs/RELEASING.md).
 
-The desktop app uses the same configuration file as `wclock` and picks up saved
+The desktop app uses the same configuration file as `dotclock` and picks up saved
 terminal changes while the window is open. Drag a city card onto another card to
 move it to that position and save the order. Use the arrow keys to select or move cities, A to add, E to edit,
 D to remove, R to reorder, M for meetings, G for grid or list, T for the clock
@@ -34,17 +46,16 @@ manual entry. Use Tab to move through form fields and Esc to go back.
 
 ### macOS widget
 
-Launch WorldClock once, then right-click the desktop and choose **Edit
-Widgets**. Search for **WorldClock** and choose a size. Small shows the first
+Launch Dotclock once, then right-click the desktop and choose **Edit
+Widgets**. Search for **Dotclock** and choose a size. Small shows the first
 saved city, Medium shows up to three, and Large shows up to six. Cities appear
 in saved order, with day offsets relative to the first city. The widgets use
 the app's 12/24-hour setting and show temperature in Celsius when available.
 macOS controls when widgets redraw.
 
-Local builds share a settings snapshot in your Application Support folder.
-The widget has read-only access to that single file. For an App Group build,
-set `WORLDCLOCK_SIGNING_IDENTITY` to your signing identity and
-`WORLDCLOCK_APP_GROUP` to your team-prefixed group identifier.
+The app copies the settings the widget needs to
+`~/Library/Application Support/app.dotclock/widget-settings.json`. The widget is
+sandboxed and can read only that file.
 
 ## Controls
 
@@ -108,14 +119,22 @@ does not occur on the local date.
 Live cards show current temperature and conditions from
 [Open-Meteo](https://open-meteo.com/en/docs). Weather uses `curl` in the background
 to request conditions for the saved coordinates about every fifteen minutes.
+The header credits Open-Meteo, as its licence asks.
 In pixel mode, wide cards show pixel art and narrow cards use ASCII. Press `w`
 to switch to weather emoji. The icon preference is saved.
 If a refresh fails, the last available reading is marked stale. The clocks,
 daylight calculations, city search, and meeting view work offline.
 
 Locations and display preferences are saved to
-`~/.config/worldclock/config.toml`, or to
-`$XDG_CONFIG_HOME/worldclock/config.toml` when an absolute config directory is set.
+`~/.config/dotclock/config.toml`, or to
+`$XDG_CONFIG_HOME/dotclock/config.toml` when an absolute config directory is set.
+Set `DOTCLOCK_CONFIG` to an absolute file path to use another file. App Store
+builds keep the file in the app's App Group folder,
+`~/Library/Group Containers/<team ID>.app.dotclock/config.toml`, so the app,
+widget, and command share it. When the new file doesn't exist yet, Dotclock copies
+settings from `~/.config/dotclock/config.toml` or the older
+`~/.config/worldclock/config.toml`. The sandboxed App Store app can't read
+`~/.config`, so the `dotclock` command makes that copy.
 
 
 ## City data
@@ -125,3 +144,23 @@ The bundled city catalog is adapted from [GeoNames](https://www.geonames.org/)
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog keeps city
 names, ASCII spellings, region codes, time zones, and coordinates and orders
 entries by population.
+
+## Versioning
+
+`desktop/Config/Version.xcconfig` holds the version (`MARKETING_VERSION`) and
+build number (`CURRENT_PROJECT_VERSION`) for the app, the widget, and the
+command. `Cargo.toml` repeats the version, and the Rust build fails if the two
+differ. Change them with the script rather than by hand:
+
+```sh
+scripts/version.sh              # print the current version, e.g. 1.0.0 (1)
+scripts/version.sh build        # new build number for another upload of the same version
+scripts/version.sh patch        # 1.0.0 → 1.0.1, plus a new build number
+scripts/version.sh minor        # 1.0.0 → 1.1.0
+scripts/version.sh set 2.0.0
+```
+
+Homebrew and the GitHub release tag use the version, so every release needs a
+new one. The build number only goes up, which the App Store also requires. Record
+user-facing changes in [CHANGELOG.md](CHANGELOG.md), and see
+[docs/RELEASING.md](docs/RELEASING.md) for the release steps.

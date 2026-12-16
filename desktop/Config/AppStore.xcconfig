@@ -1,0 +1,8 @@
+// Overrides for scripts/release-app-store.sh: a sandboxed build for the Mac App Store.
+// The app, widget, and engine are all sandboxed and share settings through an App Group
+// named after your team. The engine learns the group's name when it's compiled.
+DOTCLOCK_APP_GROUP = $(DEVELOPMENT_TEAM).$(DOTCLOCK_BUNDLE_ID)
+DOTCLOCK_WIDGET_SETTINGS_FILE =
+DOTCLOCK_APP_ENTITLEMENTS = Dotclock-AppStore.entitlements
+DOTCLOCK_WIDGET_ENTITLEMENTS = widget/DotclockWidget-AppStore.entitlements
+DOTCLOCK_ENGINE_ENTITLEMENTS = $(SRCROOT)/Engine-AppStore.entitlements

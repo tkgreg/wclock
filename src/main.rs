@@ -31,13 +31,22 @@ const DAWN: Color = Color::Rgb(0x7C, 0xF8, 0xF7);
 const DUSK: Color = Color::Rgb(0xCD, 0xDB, 0xF4);
 const NIGHT: Color = Color::Rgb(0x82, 0x9D, 0xD4);
 const FEEDBACK: Color = Color::Rgb(0xA4, 0xFF, 0xEC);
+const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (", env!("DOTCLOCK_BUILD"), ")");
 
 fn main() -> Result<(), Box<dyn Error>> {
     if std::env::args().nth(1).as_deref() == Some("--desktop-bridge") {
         return desktop::run();
     }
+    if std::env::args().any(|arg| matches!(arg.as_str(), "-V" | "--version")) {
+        println!("dotclock {VERSION}");
+        return Ok(());
+    }
     if std::env::args().any(|arg| matches!(arg.as_str(), "-h" | "--help")) {
-        println!("worldclock — local time and daylight for saved locations\n\nUsage: worldclock\n\nConfig: {}", Config::path()?.display());
+        println!(
+            "dotclock {VERSION} — local time and daylight for saved locations\n\n\
+             Usage: dotclock [--version | --help]\n\nConfig: {}",
+            Config::path()?.display()
+        );
         return Ok(());
     }
 
@@ -343,7 +352,7 @@ impl App {
 
         let header = Line::from(vec![
             Span::styled(
-                " WORLDCLOCK ",
+                " DOTCLOCK ",
                 Style::new().fg(ACCENT).add_modifier(Modifier::BOLD),
             ),
             Span::styled(
@@ -355,6 +364,14 @@ impl App {
             ),
         ]);
         frame.render_widget(Paragraph::new(header), Rect::new(0, 0, area.width, 1));
+        let credit = weather_credit(area.width);
+        if !credit.is_empty() {
+            let width = credit.len() as u16;
+            frame.render_widget(
+                Paragraph::new(credit).style(Style::new().fg(MUTED)),
+                Rect::new(area.width - width, 0, width, 1),
+            );
+        }
 
         let count = self.config.locations.len();
         let columns: u16 = match self.config.layout {
@@ -501,6 +518,18 @@ fn centered(area: Rect, width: u16, height: u16) -> Rect {
         width,
         height,
     )
+}
+
+/// Open-Meteo's CC BY 4.0 licence asks for credit wherever its weather data appears.
+/// The header's left side needs up to 27 columns, so the credit shrinks to fit.
+fn weather_credit(width: u16) -> &'static str {
+    if width >= 62 {
+        "Weather data by Open-Meteo.com "
+    } else if width >= 44 {
+        "Open-Meteo.com "
+    } else {
+        ""
+    }
 }
 
 fn draw_card(
@@ -792,5 +821,56 @@ fn edit_field(field: &mut String, key: KeyEvent) {
             field.push(character);
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::{backend::TestBackend, Terminal};
+
+    fn header_at(width: u16, clock_format: ClockFormat) -> String {
+        let mut app = App {
+            config: Config {
+                clock_format,
+                locations: Vec::new(),
+                ..Config::default()
+            },
+            path: PathBuf::new(),
+            selected: 0,
+            offset: 0,
+            cache: Vec::new(),
+            weather: weather::Weather::default(),
+            form: None,
+            meeting: None,
+            meeting_form: None,
+            meeting_picker: None,
+            confirming_delete: false,
+            reorder: None,
+            notice: None,
+        };
+        let mut terminal = Terminal::new(TestBackend::new(width, 24)).unwrap();
+        let instant = DateTime::parse_from_rfc3339("2026-12-16T23:59:59Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        terminal.draw(|frame| app.draw(frame, instant)).unwrap();
+        let buffer = terminal.backend().buffer();
+        (0..width).map(|x| buffer[(x, 0)].symbol()).collect()
+    }
+
+    #[test]
+    fn header_credits_open_meteo_without_hiding_the_clock() {
+        for (width, credit) in [
+            (62, "Weather data by Open-Meteo.com"),
+            (44, "Open-Meteo.com"),
+        ] {
+            for format in [ClockFormat::TwentyFourHour, ClockFormat::AmPm] {
+                let header = header_at(width, format);
+                assert!(header.starts_with(" DOTCLOCK "), "{header:?}");
+                assert!(header.contains(" UTC "), "{header:?}");
+                assert!(header.trim_end().ends_with(credit), "{header:?}");
+            }
+        }
+        assert!(!header_at(43, ClockFormat::AmPm).contains("Open-Meteo"));
     }
 }

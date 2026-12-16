@@ -3,16 +3,20 @@ import Foundation
 import WidgetKit
 
 enum WidgetSettings {
-    static let kind = "WorldClock.Widget"
+    static let kind = "Dotclock.Widget"
 
     private static var file: URL? {
         let bundle = Bundle.main
         let manager = FileManager.default
-        if let group = bundle.object(forInfoDictionaryKey: "WorldClockAppGroup") as? String {
+        // Build settings fill these keys; an empty value means the build doesn't use that mode.
+        func setting(_ key: String) -> String? {
+            (bundle.object(forInfoDictionaryKey: key) as? String).flatMap { $0.isEmpty ? nil : $0 }
+        }
+        if let group = setting("DotclockAppGroup") {
             return manager.containerURL(forSecurityApplicationGroupIdentifier: group)?
                 .appendingPathComponent("widget-settings.json")
         }
-        guard let path = bundle.object(forInfoDictionaryKey: "WorldClockLocalWidgetSettings") as? String,
+        guard let path = setting("DotclockWidgetSettingsFile"),
               let home = accountHomeDirectory() else { return nil }
         return home.appendingPathComponent(path)
     }
@@ -48,7 +52,7 @@ enum WidgetSettings {
             try data.write(to: file, options: .atomic)
             WidgetCenter.shared.reloadTimelines(ofKind: kind)
         } catch {
-            NSLog("Could not share WorldClock widget settings: %@", error.localizedDescription)
+            NSLog("Could not share Dotclock widget settings: %@", error.localizedDescription)
         }
     }
 }

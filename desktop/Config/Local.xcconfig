@@ -1,0 +1,7 @@
+// Overrides for desktop/build.sh: a build for this Mac that needs no developer account.
+// It's signed locally, so other Macs refuse to open it. Releases use DeveloperID.xcconfig.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+PROVISIONING_PROFILE_SPECIFIER =
+ENABLE_HARDENED_RUNTIME = NO

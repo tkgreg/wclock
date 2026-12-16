@@ -170,6 +170,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dotclock"
+version = "1.0.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "crossterm",
+ "libc",
+ "ratatui",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1053,20 +1068,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "worldclock"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "chrono-tz",
- "crossterm",
- "ratatui",
- "serde",
- "serde_json",
- "tempfile",
- "toml",
 ]
 
 [[package]]

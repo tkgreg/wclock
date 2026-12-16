@@ -1,0 +1,9 @@
+// Overrides for scripts/release.sh: the build published on GitHub and installed by Homebrew.
+// It's signed with your Developer ID certificate and notarized by Apple, so it opens
+// without warnings on any Mac.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Developer ID Application
+PROVISIONING_PROFILE_SPECIFIER =
+ENABLE_HARDENED_RUNTIME = YES
+// Notarization needs a secure timestamp on every signature.
+OTHER_CODE_SIGN_FLAGS = --timestamp

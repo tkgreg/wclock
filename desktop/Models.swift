@@ -42,7 +42,7 @@ struct CityDrag: Codable, Transferable {
     let city: City
 
     static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: UTType(exportedAs: "org.worldclock.desktop.city-order"))
+        CodableRepresentation(contentType: UTType(exportedAs: "app.dotclock.city-order"))
     }
 }
 
@@ -84,8 +84,8 @@ enum Engine {
     }
 
     static func request<T: Decodable>(_ action: String, _ body: [String: Any] = [:]) throws -> T {
-        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "worldclock-engine") else {
-            throw BridgeError("The WorldClock engine is missing.")
+        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "dotclock-engine") else {
+            throw BridgeError("The Dotclock engine is missing.")
         }
         var request = body
         request["action"] = action
@@ -105,7 +105,7 @@ enum Engine {
         if let error = try? JSONDecoder().decode(Failure.self, from: result) {
             throw BridgeError(error.error)
         }
-        guard process.terminationStatus == 0 else { throw BridgeError("The WorldClock engine stopped.") }
+        guard process.terminationStatus == 0 else { throw BridgeError("The Dotclock engine stopped.") }
         return try JSONDecoder().decode(T.self, from: result)
     }
 

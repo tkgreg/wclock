@@ -130,7 +130,7 @@ final class Dashboard: ObservableObject {
     func save(_ configuration: Preferences) -> Bool {
         do {
             guard currentConfigStamp() == configStamp else {
-                throw Engine.BridgeError("Settings changed in wclock. Press Esc and try again.")
+                throw Engine.BridgeError("Settings changed in the dotclock command. Press Esc and try again.")
             }
             let _: [String: String] = try Engine.request("save", ["config": Engine.object(configuration)])
             configStamp = currentConfigStamp()
@@ -359,11 +359,11 @@ final class Dashboard: ObservableObject {
 }
 
 @main
-struct WorldClockApp: App {
+struct DotclockApp: App {
     @StateObject private var dashboard = Dashboard()
 
     var body: some Scene {
-        Window("WorldClock", id: "dashboard") {
+        Window("Dotclock", id: "dashboard") {
             DashboardView(model: dashboard)
                 .frame(minWidth: 660, minHeight: 560)
                 .preferredColorScheme(.dark)

@@ -46,7 +46,7 @@ private extension WidgetFamily {
 }
 
 private struct ClockProvider: TimelineProvider {
-    private let logger = Logger(subsystem: "org.worldclock.desktop.widget", category: "Timeline")
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "app.dotclock.widget", category: "Timeline")
 
     func placeholder(in context: Context) -> ClockEntry { .sample(for: context.family) }
 
@@ -105,8 +105,8 @@ private struct ClockWidgetView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("WorldClock").font(.headline)
-                    Text("Open WorldClock to set up your cities.")
+                    Text("Dotclock").font(.headline)
+                    Text("Open Dotclock to set up your cities.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
@@ -225,12 +225,12 @@ private struct ClockWidgetView: View {
 }
 
 @main
-struct WorldClockWidget: Widget {
+struct DotclockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetSettings.kind, provider: ClockProvider()) { entry in
             ClockWidgetView(entry: entry)
         }
-        .configurationDisplayName("WorldClock")
+        .configurationDisplayName("Dotclock")
         .description("Local time and weather for your saved cities.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
